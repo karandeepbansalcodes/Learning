@@ -1,0 +1,46 @@
+Across engineering blogs, Reddit threads (r/EngineeringManagers), and enterprise case studies, outer loop agents have expanded well beyond basic vulnerability scanning. Because coding agents now generate pull requests faster than teams can absorb them—with Sonar's 2026 survey finding 42% of committed code is AI-generated or heavily AI-assisted—most new tooling targets the bottlenecks around coding: triage, review, security, CI/CD, operations, and ongoing maintenance.
+In the wild, outer loop agents fall into eight main categories.
+1. Security, Vulnerability & Risk-Governance Agents
+Vulnerability scanning has evolved from static alert lists into multi-step reasoning agents that inspect logic, triage noise, and classify risk:
+ * Semantic Security Auditors: Agents that inspect diffs or full repos for authorization bypasses, business-logic flaws, insecure defaults, and supply-chain risks that regex or pattern rules miss—such as Claude Security, OpenAI Codex Security, Cloudflare's security-audit skill, and Trail of Bits' specialized audit skills (differential-review, sharp-edges, supply-chain-risk-auditor).
+ * Reachability & Noise-Triage Agents: Hybrid tools (like DeepSource and Semgrep Guardian/MCP) that combine deterministic scanners with AI agents to check whether a flagged CVE sits on an executed code path, filter false positives, and draft remediation PRs.
+ * PR Risk-Sieve Agents: Custom compliance and risk skills run over every PR to grade blast radius—some teams auto-merge low-risk maintenance PRs while routing anything higher to human reviewers during business hours.
+2. Pull Request Review & Adversarial Verification Agents
+With PR volume surging, automated review is one of the most heavily adopted outer loop categories:
+ * Repo-Graph PR Reviewers: Agents that index the entire codebase—not just the diff—to spot hidden cross-file coupling, caller regressions, and style violations (e.g., Greptile's Semantic Code Graph, CodeRabbit, Cursor Bugbot, Claude Code Review, GitHub Copilot Code Review, Graphite, and Sourcery).
+ * Cross-Model Adversarial Stacks: A pattern gaining traction in enterprise case studies (such as Black Box's production setup) is ensuring the model that planned or wrote the code never reviews it—routing implementation to one model, review to another, and layering multiple independent reviewers before a human clicks merge.
+ * API Contract & Schema Guards: Agents that evaluate OpenAPI or schema diffs to separate harmless additive changes from genuine breaking API changes.
+3. Self-Healing CI/CD & Flaky-Test Agents
+Engineering blogs frequently highlight agents triggered by CI webhooks to stop developers from babysitting broken builds:
+ * Failure Classification & Triage Agents: When a pipeline fails, an agent parses the truncated error logs, exit code, and commit diff to classify the failure as a flaky test, transient infra blip, dependency issue, or real regression.
+ * Flake Quarantine Agents: Instead of blind retries that mask regressions, agents quarantine confirmed flaky tests, re-trigger the job, file a tracking ticket, and monitor 30-day flake rates.
+ * Sandboxed Auto-Patch Agents: For deterministic breaks (lint errors, broken imports, simple test mismatches), an agent spins up an ephemeral container, attempts a fix across a capped loop (typically 3 iterations max), verifies the test suite passes, and pushes to a temporary fix branch—never directly to main.
+4. Backlog Grooming, Bug Triage & Async Ticket-to-PR Agents
+A major cluster of outer loop agents sits upstream of coding inside Jira, Linear, GitHub Issues, and Slack:
+ * Backlog-Grooming Agents: Scheduled agents that scan the ticket queue, cross-check priorities and dependencies against the actual codebase, and mark stale or underspecified tickets before planning agents waste tokens on outdated context.
+ * Scheduled Bug-Triage & Repro Agents: Widely cited by engineering managers on Reddit, these agents read incoming bug reports, tag and route them, and spin up mock environments to attach local reproduction steps and evidence directly to the ticket.
+ * Autonomous "Assignee" Builders: Outer loop coding agents triggered asynchronously from an issue tracker or Slack rather than an IDE (e.g., GitHub Copilot's coding agent, Devin, OpenHands, or scheduled cloud agents) that take well-scoped bugs or maintenance tasks end-to-end and return a tested PR.
+5. QA, Coverage & Spec-Verification Agents
+Beyond unit tests written in the inner loop, outer loop QA agents validate behavior against specifications and real environments:
+ * Coverage-Expansion Agents: Agents that analyze PR diffs against existing test suites, identify untested edge cases, generate integration/E2E tests, and iterate until coverage and pass-rate gates are met.
+ * Runtime & Browser Verification Agents: Agents that deploy a branch to a preview environment, drive a real browser, inspect runtime logs, and verify that the live application satisfies the original product spec before requesting human sign-off.
+6. AI SRE, Observability & Incident Response Agents
+In production operations, outer loop agents connect observability telemetry back to code changes:
+ * On-Call Root-Cause & Runbook Agents: Tools like Resolve AI build a live knowledge graph of infrastructure down to individual pods, correlate Grafana, Datadog, Jenkins, and GitHub signals, and produce root-cause hypotheses, just-in-time runbooks, and post-incident reviews—typically staying read-only while letting engineers trigger rollbacks or restarts from Slack.
+ * Proactive Anomaly-Hunting Agents: Newer SRE agents (such as Tony SRE) run continuously without waiting for an alert to fire, investigating early degradation or SLA misses and paging or opening remediation PRs before an outage escalates.
+7. Continuous Maintenance, Tech Debt & Drift Agents
+Teams increasingly split work into human-steered feature work and cloud-agent-driven continuous maintenance:
+ * Dependency Upgrade & Migration Agents: Multi-component loops combining a migration planner, codemod/API-signature generator, type-checker, and sandboxed test runner to execute library and runtime upgrades safely at scale.
+ * Feature-Flag & Dead-Code Cleanup Agents: Agents that audit accumulated feature flags, determine whether old branches are safe to remove, and submit continuous refactoring PRs.
+ * Documentation-Drift Agents: Agents that compare merged diffs against API docs, architecture notes, and runbooks to flag or patch out-of-sync documentation automatically.
+8. Meta-Agents (Institutional Memory & Loop Tuners)
+One of the newest outer loop patterns showing up in 2026 engineering writeups is agents that improve the other agents:
+ * Rule & Skill-Harvesting Meta-Agents: Daily or weekly background agents that review recurring PR review comments, CI failures, and skills across teams, then automatically codify repeated lessons into new lint checks, CLI validators, or updates to shared CLAUDE.md / AGENTS.md instruction files.
+What Practitioners Say Works vs. Breaks Today
+Community discussions and security practitioners point to three hard-won lessons across all of these categories:
+ * Never gate merges on LLM checks alone: Security audits show LLM reviewers are non-deterministic—Cloudflare found a single agent pass caught only about half the vulnerabilities surfaced across repeated runs. Teams keep deterministic SAST, dependency, and secret scanners as hard CI gates, using LLM agents for deep logic review and noise triage.
+ * Uniform org-wide skills often face pushback: Engineering leads report that forcing a rigid, centralized skill-based SDLC across diverse teams creates friction; teams see better adoption when they start with narrow, high-pain outer loop agents (like scheduled bug triage or CI log classification) tailored to their own repo.
+ * Humans still own the verdict: Across nearly every production case study, agents execute inside sandboxed loops with strict iteration and budget caps, while humans retain authority over requirements, architectural direction, and irreversible merges or production deploys.
+Explore how these eight outer loop agent categories map across the software delivery lifecycle and how their autonomy levels differ from advisory checks to human-gated actions:
+> Key takeaway: Notice the Meta-Agent feedback arc closing the loop—the highest-leverage outer loop teams in 2026 aren't just running isolated scanners or reviewers; they are using background agents to fold recurring review and CI findings back into deterministic linters and shared agent instructions so every future inner loop run gets cleaner.
+> 
